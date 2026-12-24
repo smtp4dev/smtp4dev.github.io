@@ -75,6 +75,9 @@ const requiredDocs = [
   'TUI-Terminal.Gui.md',
   'Configuration.md',
   'Configuration-Reference.md',
+  'Mailbox-Configuration.md',
+  'Deliver-To-Stdout.md',
+  'OAuth2-XOAUTH2.md',
   'Configuring-Clients.md',
   'TLS-SSL-for-SMTP.md',
   'HTTPS-TLS-SSL-for-the-web-interface.md',
@@ -84,6 +87,8 @@ const requiredDocs = [
   'Docker-Security.md',
   'API.md',
   'Testing.md',
+  'Testcontainers.md',
+  'Direct-SMTP-Server.md',
   'dev/README.md',
   'dev/development-guide.md',
   'dev/release-guide.md',
@@ -130,6 +135,13 @@ for (const m of cliParser.matchAll(/(?:\{\s*|options\.Add\(\s*)"([^"]+)"/g)) {
   }
 }
 
+// Keep overview pages concise; detailed material belongs on focused pages or the reference.
+const conciseLimits = { 'Configuration.md': 800, 'Testing.md': 1600 };
+for (const [name, maxWords] of Object.entries(conciseLimits)) {
+  const text = fs.readFileSync(path.join(docsDir, name), 'utf8');
+  const words = text.split(/\s+/).filter(Boolean).length;
+  if (words > maxWords) errors.push(`docs/${name}: ${words} words exceeds the ${maxWords}-word overview limit`);
+}
 // appsettings.json must use the bound desktop section name and remain valid JSONC.
 const appsettingsPath = path.join(root, 'Rnwood.Smtp4dev', 'appsettings.json');
 const appsettings = fs.readFileSync(appsettingsPath, 'utf8');

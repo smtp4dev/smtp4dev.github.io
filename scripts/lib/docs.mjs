@@ -38,6 +38,9 @@ const DOC_NAV = [
     items: [
       { paths: ['Configuration.md'], label: 'Configuration' },
       { paths: ['Configuration-Reference.md'], label: 'Configuration Reference' },
+      { paths: ['Mailbox-Configuration.md'], label: 'Mailbox Routing' },
+      { paths: ['Deliver-To-Stdout.md'], label: 'Deliver to Stdout' },
+      { paths: ['OAuth2-XOAUTH2.md'], label: 'OAuth2/XOAUTH2' },
       { paths: ['Configuring-Clients.md'], label: 'Configuring Clients' },
       { paths: ['TLS-SSL-for-SMTP.md'], label: 'SMTP TLS / SSL' },
       { paths: ['HTTPS-TLS-SSL-for-the-web-interface.md'], label: 'HTTPS for Web Interface' },
@@ -52,6 +55,8 @@ const DOC_NAV = [
     items: [
       { paths: ['API.md'], label: 'REST API' },
       { paths: ['Testing.md'], label: 'Testing Guide' },
+      { paths: ['Testcontainers.md'], label: 'Testcontainers' },
+      { paths: ['Direct-SMTP-Server.md'], label: 'Direct SMTP Server' },
     ],
   },
   {
