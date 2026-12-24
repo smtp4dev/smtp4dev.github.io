@@ -2,6 +2,7 @@ import {
   BASE_PATH,
   GITHUB_URL,
   RELEASES_URL,
+  WEBSITE_GITHUB_URL,
   SITE_NAME,
   absUrl,
   escapeHtml,
@@ -163,7 +164,7 @@ export function siteFooter({ latestVersion }) {
   </div>
   <div class="wrap footer-bottom">
     <span>© smtp4dev contributors · The fake SMTP server for development &amp; testing.</span>
-    <span><a href="${GITHUB_URL}" target="_blank" rel="noopener noreferrer">Edit this site on GitHub ↗</a></span>
+    <span><a href="${WEBSITE_GITHUB_URL}" target="_blank" rel="noopener noreferrer">Edit this site on GitHub ↗</a></span>
   </div>
 </footer>`;
 }

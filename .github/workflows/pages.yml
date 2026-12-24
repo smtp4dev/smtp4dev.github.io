@@ -1,0 +1,79 @@
+name: Deploy website to GitHub Pages
+
+on:
+  push:
+    branches:
+      - master
+  schedule:
+    - cron: '17 5 * * *'
+  repository_dispatch:
+    types:
+      - smtp4dev-release
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build website and docs snapshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout website
+        uses: actions/checkout@v4
+
+      - name: Checkout smtp4dev main repository (docs and tags)
+        uses: actions/checkout@v4
+        with:
+          repository: smtp4dev/smtp4dev
+          ref: master
+          path: smtp4dev-main
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install website dependencies
+        run: npm ci
+
+      - name: Build website
+        env:
+          SMTP4DEV_REPO_DIR: ${{ github.workspace }}/smtp4dev-main
+        run: npm run build
+
+      - name: Validate generated website and docs
+        env:
+          SMTP4DEV_REPO_DIR: ${{ github.workspace }}/smtp4dev-main
+        run: npm test
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

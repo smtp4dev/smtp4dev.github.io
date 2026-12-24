@@ -1,5 +1,5 @@
 import {
-  GITHUB_URL,
+  WEBSITE_GITHUB_URL,
   absUrl,
   escapeHtml,
   formatDate,
@@ -145,7 +145,7 @@ export function renderIntegrationIndex({ docs, guidesData, integration }) {
             <li>${icon('check', 15)}<span><b>API test.</b> smtp4dev exposes its REST API; the test clears mail, sends, polls and checks raw + plaintext bodies.</span></li>
             <li>${icon('check', 15)}<span><b>Executed in CI.</b> The fixture and its matrix workflow live in the repository, so drift breaks visibly.</span></li>
           </ul>
-          <div class="vc-foot"><a href="${GITHUB_URL}/blob/master/.github/workflows/integration-articles.yml" target="_blank" rel="noopener noreferrer">View the CI workflow ↗</a><a href="${GITHUB_URL}/tree/master/site/testing/frameworks" target="_blank" rel="noopener noreferrer">Browse fixtures ↗</a></div>
+          <div class="vc-foot"><a href="${WEBSITE_GITHUB_URL}/blob/master/.github/workflows/integration-articles.yml" target="_blank" rel="noopener noreferrer">View the CI workflow ↗</a><a href="${WEBSITE_GITHUB_URL}/tree/master/testing/frameworks" target="_blank" rel="noopener noreferrer">Browse fixtures ↗</a></div>
         </aside>
       </div>
     </section>

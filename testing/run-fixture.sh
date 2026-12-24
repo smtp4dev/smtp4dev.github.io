@@ -2,8 +2,8 @@
 set -euo pipefail
 
 slug="${1:?usage: run-fixture.sh <slug>}"
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-fixtures="$root/site/testing/frameworks"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fixtures="$root/testing/frameworks"
 tmp="${RUNNER_TEMP:-/tmp}"
 
 echo "::group::Running integration fixture: $slug"

@@ -4,7 +4,12 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 
 export const SITE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const REPO_ROOT = path.resolve(SITE_DIR, '..');
+// Documentation Markdown and stable release tags live in the main smtp4dev repository.
+// In CI it is checked out into smtp4dev-main and SMTP4DEV_REPO_DIR is set.
+export const MAIN_REPO_ROOT = process.env.SMTP4DEV_REPO_DIR
+  ? path.resolve(process.env.SMTP4DEV_REPO_DIR)
+  : path.resolve(SITE_DIR, '..', 'smtp4dev');
+export const REPO_ROOT = MAIN_REPO_ROOT;
 export const PUBLIC_DIR = path.join(SITE_DIR, 'public');
 export const DIST_DIR = path.join(SITE_DIR, 'dist');
 export const SRC_DIR = path.join(SITE_DIR, 'src');
@@ -19,8 +24,11 @@ function normalizeBase(value) {
 export const BASE_PATH = normalizeBase(process.env.BASE_PATH || '/');
 export const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://smtp4dev.github.io').replace(/\/+$/, '');
 export const SITE_NAME = 'smtp4dev';
-export const GITHUB_REPO = 'smtp4dev/smtp4dev.github.io';
-export const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
+export const MAIN_REPO = 'smtp4dev/smtp4dev';
+export const WEBSITE_REPO = 'smtp4dev/smtp4dev.github.io';
+export const GITHUB_REPO = MAIN_REPO;
+export const GITHUB_URL = `https://github.com/${MAIN_REPO}`;
+export const WEBSITE_GITHUB_URL = `https://github.com/${WEBSITE_REPO}`;
 export const RELEASES_URL = `${GITHUB_URL}/releases`;
 
 /** Site-relative URL that respects the GitHub Pages project base path. */

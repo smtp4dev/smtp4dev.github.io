@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import rawArticles from '../../src/data/integration/index.mjs';
-import { GITHUB_URL, SITE_DIR } from './common.mjs';
+import { SITE_DIR, WEBSITE_GITHUB_URL } from './common.mjs';
 import { normalizeLanguage } from './markdown.mjs';
 
 const GROUPS = {
@@ -122,7 +122,7 @@ export function loadIntegration(guidesData) {
       ...raw,
       index,
       fixtureDir,
-      fixtureRel: `site/testing/frameworks/${slug}`,
+      fixtureRel: `testing/frameworks/${slug}`,
       appFiles,
       supportFiles,
       cli,
@@ -130,8 +130,8 @@ export function loadIntegration(guidesData) {
       officialDocs: (raw.officialDocs || []).map(normalizeDoc),
       guide: guidesData.bySlug.get(raw.guideSlug),
       groupMeta: GROUPS[raw.group],
-      workflowUrl: `${GITHUB_URL}/blob/master/.github/workflows/integration-articles.yml`,
-      fixtureUrl: `${GITHUB_URL}/tree/master/site/testing/frameworks/${slug}`,
+      workflowUrl: `${WEBSITE_GITHUB_URL}/blob/master/.github/workflows/integration-articles.yml`,
+      fixtureUrl: `${WEBSITE_GITHUB_URL}/tree/master/testing/frameworks/${slug}`,
     };
   }).filter(Boolean);
 

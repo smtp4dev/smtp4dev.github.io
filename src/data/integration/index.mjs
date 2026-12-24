@@ -2,7 +2,7 @@
  * Integration-testing articles.
  *
  * Every code block rendered on the article page is read from the fixture at
- * site/testing/frameworks/<slug>/ during the build. The fixtures are executed
+ * testing/frameworks/<slug>/ during the build. The fixtures are executed
  * against smtp4dev 3.19.0 by .github/workflows/integration-articles.yml.
  */
 const VERIFIED_DATE = '2026-12-24';

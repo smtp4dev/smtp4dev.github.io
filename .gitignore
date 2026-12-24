@@ -18,7 +18,7 @@ __pycache__/
 erl_crash.dump
 appsettings.Development.json
 
-# The repository root .gitignore ignores [Ee]xpress/ build output; keep our
+# Ignore build output in fixtures; keep our
 # Express fixture (source and lockfile) tracked.
 !testing/frameworks/express/
 !testing/frameworks/express/**

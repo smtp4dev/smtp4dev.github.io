@@ -1,9 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { REPO_ROOT } from './lib/common.mjs';
 
-const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(scriptDir, '..', '..');
+const root = REPO_ROOT;
 const docsDir = path.join(root, 'docs');
 
 const errors = [];
