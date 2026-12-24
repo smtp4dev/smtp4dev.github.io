@@ -201,7 +201,7 @@ export function renderHome({ docs, guidesData, integration }) {
         <div class="section-kicker"><span>Out of the envelope</span><span>Actual smtp4dev UI · 1280 × 720</span></div>
         <div class="feature-intro">
           <h2 class="display">A good look at every message.</h2>
-          <p>Real screenshots of the app you get on localhost:5000. Inspect the rendered HTML, compare client support, jump into raw source, then switch to dark mode when the sun goes down.</p>
+          <p>Real screenshots of the app you get on localhost:5000. Inspect the rendered HTML, compare client support, review the message source, then switch to dark mode when the sun goes down.</p>
         </div>
         <div class="shots-grid">
           <figure class="shot-card shot-wide">
@@ -216,8 +216,8 @@ export function renderHome({ docs, guidesData, integration }) {
           </figure>
           <figure class="shot-card">
             <div class="shot-bar"><span class="shot-dots"><i></i><i></i><i></i></span><span class="shot-url">localhost:5000 — dark mode</span><span class="shot-tag">Dark</span></div>
-            <div class="shot-img"><img src="${href('assets/screenshots/dark-mode-interface.png')}" width="1280" height="720" alt="smtp4dev dark mode showing SMTP session list and raw session log"></div>
-            <figcaption><span class="shot-no">Fig. 03</span><div><b>Dark mode &amp; session logs</b><p>Follow every SMTP command and response when a message goes sideways.</p></div></figcaption>
+            <div class="shot-img"><img src="${href('assets/screenshots/dark-mode-interface.png')}" width="1280" height="720" alt="smtp4dev dark mode showing the message inspector with rendered HTML and analysis tabs"></div>
+            <figcaption><span class="shot-no">Fig. 03</span><div><b>Dark mode</b><p>Work comfortably in low light with the same inspector, analysis and source tools.</p></div></figcaption>
           </figure>
         </div>
       </div>
