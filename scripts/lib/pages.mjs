@@ -38,7 +38,7 @@ const HOME_FAQS = [
   },
   {
     q: 'Is smtp4dev free?',
-    a: 'Yes. smtp4dev is open source under the BSD-3-Clause licence, with no account or paid tier. You can install it with winget, Docker, the .NET global tool, or a standalone download from GitHub Releases.',
+    a: 'Yes. smtp4dev is open source under the BSD-3-Clause licence, with no account or paid tier. You can install it with winget, Docker, the .NET 10 global tool (or no-runtime launcher), or a self-contained standalone download from GitHub Releases.',
   },
   {
     q: 'Can I use smtp4dev with Docker?',
@@ -94,17 +94,64 @@ export function renderHome({ docs, guidesData, integration }) {
     .join('\n');
 
   const tag = latest.tag;
+  // Rust 4.x adds native macOS/desktop Linux builds and Windows ARM64 desktop
+  // assets. Keep the v3.x page working while those stable release tags do not
+  // exist yet, then show the full asset set automatically for 4.x releases.
+  const isRustRelease = Number(tag.split('.')[0]) >= 4;
   const asset = (name) => `${RELEASES_URL}/download/${tag}/${name}`;
   const assets = {
     winX64: `Rnwood.Smtp4dev-win-x64-${tag}.zip`,
     winArm64: `Rnwood.Smtp4dev-win-arm64-${tag}.zip`,
-    desktop: `Rnwood.Smtp4dev.Desktop-win-x64-${tag}.zip`,
+    desktopWinX64: `Rnwood.Smtp4dev.Desktop-win-x64-${tag}.zip`,
+    desktopWinArm64: `Rnwood.Smtp4dev.Desktop-win-arm64-${tag}.zip`,
+    desktopLinuxX64: `Rnwood.Smtp4dev.Desktop-linux-x64-${tag}.zip`,
+    desktopLinuxArm64: `Rnwood.Smtp4dev.Desktop-linux-arm64-${tag}.zip`,
+    desktopMacosX64: `Rnwood.Smtp4dev.Desktop-macos-x64-${tag}.zip`,
+    desktopMacosArm64: `Rnwood.Smtp4dev.Desktop-macos-arm64-${tag}.zip`,
     linuxX64: `Rnwood.Smtp4dev-linux-x64-${tag}.zip`,
     linuxArm64: `Rnwood.Smtp4dev-linux-arm64-${tag}.zip`,
     linuxArm: `Rnwood.Smtp4dev-linux-arm-${tag}.zip`,
     linuxMusl: `Rnwood.Smtp4dev-linux-musl-x64-${tag}.zip`,
+    macosX64: `Rnwood.Smtp4dev-macos-x64-${tag}.zip`,
+    macosArm64: `Rnwood.Smtp4dev-macos-arm64-${tag}.zip`,
     noRuntime: `Rnwood.Smtp4dev-noruntime-${tag}.zip`,
+    checksums: 'SHA256SUMS.txt',
   };
+  const assetLink = (name, label) => `<a href="${asset(assets[name])}">${label} <em>.zip</em></a>`;
+  const desktopLinks = [
+    assetLink('desktopWinX64', 'Windows x64'),
+    ...(isRustRelease ? [
+      assetLink('desktopWinArm64', 'Windows ARM64'),
+      assetLink('desktopLinuxX64', 'Linux x64'),
+      assetLink('desktopLinuxArm64', 'Linux ARM64'),
+      assetLink('desktopMacosX64', 'macOS Intel'),
+      assetLink('desktopMacosArm64', 'macOS Apple Silicon'),
+    ] : []),
+  ].join('\n');
+  const serverLinks = [
+    assetLink('winX64', 'Windows x64'),
+    assetLink('winArm64', 'Windows ARM64'),
+    ...(isRustRelease ? [
+      assetLink('macosX64', 'macOS Intel'),
+      assetLink('macosArm64', 'macOS Apple Silicon'),
+    ] : []),
+    assetLink('linuxX64', 'Linux x64 (glibc)'),
+    assetLink('linuxArm64', 'Linux ARM64'),
+    assetLink('linuxArm', 'Linux ARM 32-bit'),
+    assetLink('linuxMusl', 'Linux x64 (musl / Alpine)'),
+  ].join('\n');
+  const prereqHtml = isRustRelease
+    ? `<li><b>Standalone Desktop &amp; Server:</b> self-contained - no .NET or Rust runtime needed.</li>
+      <li><b>Browser UI:</b> requires a WebGPU-capable browser (current Microsoft Edge or Google Chrome recommended). The API, SMTP/IMAP/POP3 servers and TUI do not need a browser or GPU.</li>
+      <li><b>Windows Desktop:</b> Windows 10/11, Direct3D 11 and Microsoft Edge WebView2 Runtime for HTML preview.</li>
+      <li><b>Linux Desktop:</b> GTK 3, WebKitGTK 4.1 (not 4.0), libsoup 3, Vulkan/EGL/OpenGL and Wayland or X11; glibc 2.35+ (2.39+ for Linux ARM64 Desktop). Use the musl x64 Server build for older/non-glibc distros.</li>
+      <li><b>macOS:</b> built-in WKWebView and Metal; Intel builds target macOS 10.12+ and Apple Silicon macOS 11.0+ - use a current macOS release.</li>
+      <li><b>Compatibility channels:</b> the .NET tool and no-runtime launcher require the .NET 10 SDK/runtime. WinGet needs Windows 10/11; Docker needs a compatible Linux or Windows containers host.</li>`
+    : `<li><b>Standalone downloads:</b> self-contained - no .NET runtime needed.</li>
+      <li><b>.NET tool and no-runtime launcher:</b> require the .NET 10 SDK (to install/update the tool) or .NET 10 runtime.</li>
+      <li><b>Desktop app:</b> Windows x64 in this release; Windows 10/11 required.</li>
+      <li><b>Browser UI:</b> use a current modern web browser.</li>
+      <li><b>WinGet:</b> Windows 10/11 with App Installer. <b>Docker:</b> Docker Engine or Docker Desktop; Windows images require Windows containers.</li>`;
 
   const faqHtml = HOME_FAQS.map(
     (f) => `<details class="faq-item">
@@ -139,7 +186,7 @@ export function renderHome({ docs, guidesData, integration }) {
             <div class="install-cmd"><span class="prompt">$</span><span>winget install smtp4dev</span></div>
             <button class="copy-btn" type="button" data-copy="winget install smtp4dev" aria-label="Copy install command">${icon('copy', 15)}<span data-copy-label>Copy</span></button>
           </div>
-          <div class="platforms"><a href="#install-windows">Windows</a><a href="#install-macos">macOS</a><a href="#install-linux">Linux</a><a href="#install-docker">Docker</a><a href="#install-dotnet">.NET tool</a><a href="#install-downloads">Direct downloads</a></div>
+          <div class="platforms"><a href="#install-desktop">Desktop</a><a href="#install-server">Server</a><a href="#install-compatibility">Compatibility</a><a href="#install-docker">Docker</a><a href="#install-prerequisites">Prerequisites</a><a href="#install-downloads">Downloads</a></div>
           <div class="facts">
             <div class="fact"><b>${STAR_COUNT}</b><span>GitHub stars</span></div>
             <div class="fact"><b>${escapeHtml(latest.tag)}</b><span>Current release</span></div>
@@ -254,41 +301,39 @@ export function renderHome({ docs, guidesData, integration }) {
           <p>Every route below installs the same local SMTP server. Package-manager commands are copyable, and direct download links point at the v${escapeHtml(tag)} assets on GitHub Releases.</p>
         </div>
         <div class="platform-grid">
-          <article class="platform-card" id="install-windows">
-            <div class="pc-head"><span class="pc-os">Windows 10 / 11</span><span class="pc-method">winget</span></div>
-            <h3>Install with winget</h3>
+          <article class="platform-card" id="install-desktop">
+            <div class="pc-head"><span class="pc-os">Desktop &middot; Windows &middot; Linux &middot; macOS</span><span class="pc-method">native app</span></div>
+            <h3>Run in a desktop window</h3>
+            <p class="pc-note">Runs in a window on your desktop; the Windows build can minimise to a system tray icon. Windows users can also install the desktop edition with <code>winget install Rnwood.Smtp4dev.Desktop</code> or the <a href="https://winget.run/pkg/rnwood/smtp4dev/desktop" target="_blank" rel="noopener noreferrer">WinGet package</a>.</p>
+            <div class="pc-links"><span>Desktop downloads &middot; v${escapeHtml(tag)}</span>
+              ${desktopLinks}
+            </div>
+          </article>
+
+          <article class="platform-card" id="install-server">
+            <div class="pc-head"><span class="pc-os">Server &middot; Windows &middot; macOS &middot; Linux</span><span class="pc-method">terminal / web UI</span></div>
+            <span id="install-windows" class="anchor-target" aria-hidden="true"></span>
+            <span id="install-linux" class="anchor-target" aria-hidden="true"></span>
+            <span id="install-macos" class="anchor-target" aria-hidden="true"></span>
+            <h3>Run from the terminal</h3>
             <div class="mini-code"><code><span>$</span> winget install smtp4dev</code><button class="copy-btn" type="button" data-copy="winget install smtp4dev" aria-label="Copy winget command">${icon('copy', 14)}<span data-copy-label>Copy</span></button></div>
-            <p class="pc-note">Then run <code>smtp4dev</code>. This installs the console server; the desktop GUI is a separate download below.</p>
-            <div class="pc-links"><span>Direct downloads · v${escapeHtml(tag)}</span>
-              <a href="${asset(assets.winX64)}">Windows x64 <em>.zip</em></a>
-              <a href="${asset(assets.winArm64)}">Windows ARM64 <em>.zip</em></a>
-              <a href="${asset(assets.desktop)}">Desktop app (GUI, x64) <em>.zip</em></a>
+            <p class="pc-note">Windows 10/11 via WinGet, or download a self-contained binary. Runs from the terminal and is accessed using a web browser. Tests and CI can also use the REST API or <code>--tui</code>.</p>
+            <div class="pc-links"><span>Server downloads &middot; v${escapeHtml(tag)}</span>
+              ${serverLinks}
             </div>
           </article>
 
-          <article class="platform-card" id="install-macos">
+          <article class="platform-card" id="install-compatibility">
             <span id="install-dotnet" class="anchor-target" aria-hidden="true"></span>
-            <div class="pc-head"><span class="pc-os">macOS · any OS with .NET 10</span><span class="pc-method">.NET tool</span></div>
-            <h3>macOS: run as a .NET global tool</h3>
+            <span id="install-noruntime" class="anchor-target" aria-hidden="true"></span>
+            <div class="pc-head"><span class="pc-os">Kept for compatibility</span><span class="pc-method">.NET 10</span></div>
+            <h3>No runtime &amp; .NET tool</h3>
             <div class="mini-code"><code><span>$</span> dotnet tool install -g Rnwood.Smtp4dev</code><button class="copy-btn" type="button" data-copy="dotnet tool install -g Rnwood.Smtp4dev" aria-label="Copy dotnet tool command">${icon('copy', 14)}<span data-copy-label>Copy</span></button></div>
-            <p class="pc-note">Requires the <a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank" rel="noopener noreferrer">.NET 10 SDK</a>. Start with <code>smtp4dev --smtpport=2525</code>.</p>
-            <div class="pc-links"><span>Direct downloads &amp; links</span>
-              <a href="${asset(assets.noRuntime)}">macOS / any OS no-runtime build <em>.zip</em></a>
-              <a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank" rel="noopener noreferrer">Download .NET 10 SDK <em>↗</em></a>
-              <a href="https://www.nuget.org/packages/Rnwood.Smtp4dev" target="_blank" rel="noopener noreferrer">Rnwood.Smtp4dev on NuGet <em>↗</em></a>
-            </div>
-          </article>
-
-          <article class="platform-card" id="install-linux">
-            <div class="pc-head"><span class="pc-os">Linux x64 · ARM64 · ARM · musl</span><span class="pc-method">direct</span></div>
-            <h3>Download a standalone build</h3>
-            <p class="pc-command"><span>$</span> unzip build.zip &amp;&amp; chmod +x smtp4dev &amp;&amp; ./smtp4dev</p>
-            <p class="pc-note">Self-contained builds — no .NET runtime needed. For Alpine and other musl distros use the musl build.</p>
-            <div class="pc-links"><span>Direct downloads · v${escapeHtml(tag)}</span>
-              <a href="${asset(assets.linuxX64)}">Linux x64 (glibc) <em>.zip</em></a>
-              <a href="${asset(assets.linuxArm64)}">Linux ARM64 <em>.zip</em></a>
-              <a href="${asset(assets.linuxArm)}">Linux ARM 32-bit <em>.zip</em></a>
-              <a href="${asset(assets.linuxMusl)}">Linux x64 (musl / Alpine) <em>.zip</em></a>
+            <p class="pc-note">The no-runtime archive is an architecture-independent .NET launcher: unzip and run <code>dotnet smtp4dev.dll</code>. Both the .NET tool and no-runtime launcher require the .NET 10 SDK/runtime.</p>
+            <div class="pc-links"><span>Compatibility downloads &amp; links</span>
+              <a href="${asset(assets.noRuntime)}">No-runtime launcher (Windows, Linux, macOS) <em>.zip</em></a>
+              <a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank" rel="noopener noreferrer">Download .NET 10 SDK <em>&#8599;</em></a>
+              <a href="https://www.nuget.org/packages/Rnwood.Smtp4dev" target="_blank" rel="noopener noreferrer">Rnwood.Smtp4dev on NuGet <em>&#8599;</em></a>
             </div>
           </article>
 
@@ -296,43 +341,30 @@ export function renderHome({ docs, guidesData, integration }) {
             <div class="pc-head"><span class="pc-os">Linux &amp; Windows containers</span><span class="pc-method">Docker</span></div>
             <h3>Run the official image</h3>
             <div class="mini-code"><code><span>$</span> docker run --rm -it -p 5000:80 -p 2525:25 -p 110:110 rnwood/smtp4dev</code><button class="copy-btn" type="button" data-copy="docker run --rm -it -p 5000:80 -p 2525:25 -p 110:110 rnwood/smtp4dev" aria-label="Copy Docker command">${icon('copy', 14)}<span data-copy-label>Copy</span></button></div>
-            <p class="pc-note">Web UI: <code>localhost:5000</code> · SMTP: <code>localhost:2525</code> · POP3: <code>110</code>. Publish ports to <code>127.0.0.1</code> on shared networks.</p>
+            <p class="pc-note">Web UI: <code>localhost:5000</code> &middot; SMTP: <code>localhost:2525</code> &middot; POP3: <code>110</code>. Publish ports to <code>127.0.0.1</code> on shared networks.</p>
             <div class="pc-links"><span>Links</span>
-              <a href="https://hub.docker.com/r/rnwood/smtp4dev/tags" target="_blank" rel="noopener noreferrer">Docker Hub tags <em>↗</em></a>
+              <a href="https://hub.docker.com/r/rnwood/smtp4dev/tags" target="_blank" rel="noopener noreferrer">Docker Hub tags <em>&#8599;</em></a>
               <a href="${versionedDocsUrl(tag, 'docker-security')}">Docker security guide</a>
               <a href="${versionedDocsUrl(tag, 'installation')}#how-to-run-smtp4dev-in-docker">Docker installation docs</a>
             </div>
           </article>
 
-          <article class="platform-card" id="install-noruntime">
-            <div class="pc-head"><span class="pc-os">Any OS</span><span class="pc-method">no-runtime build</span></div>
-            <h3>Bring your own .NET runtime</h3>
-            <p class="pc-command"><span>$</span> dotnet smtp4dev.dll --smtpport=2525</p>
-            <p class="pc-note">Small download for any platform with the .NET 10 runtime installed. Unzip, then run <code>dotnet smtp4dev.dll</code> from the extracted folder.</p>
-            <div class="pc-links"><span>Direct downloads &amp; links</span>
-              <a href="${asset(assets.noRuntime)}">No-runtime build <em>.zip</em></a>
-              <a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank" rel="noopener noreferrer">.NET 10 runtime <em>↗</em></a>
-              <a href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">All files on GitHub Releases <em>↗</em></a>
-            </div>
+          <article class="platform-card" id="install-prerequisites">
+            <div class="pc-head"><span class="pc-os">Before you install</span><span class="pc-method">requirements</span></div>
+            <h3>Prerequisites</h3>
+            <ul class="pc-list">${prereqHtml}</ul>
           </article>
 
           <article class="platform-card" id="install-downloads">
             <div class="pc-head"><span class="pc-os">Every channel</span><span class="pc-method">index</span></div>
-            <h3>All downloads &amp; registries</h3>
-            <p class="pc-note">Prefer a package registry, release page or the source? Every official distribution channel is listed here.</p>
+            <h3>Downloads, checksums &amp; registries</h3>
+            <p class="pc-note">Individual builds are linked above under Desktop, Server and Kept for compatibility. Checksums, packages, source and the full release list are here.</p>
             <div class="pc-links pc-links-2col"><span>Official links</span>
-              <a href="${asset(assets.winX64)}">Windows x64 <em>.zip</em></a>
-              <a href="${asset(assets.winArm64)}">Windows ARM64 <em>.zip</em></a>
-              <a href="${asset(assets.desktop)}">Windows Desktop GUI <em>.zip</em></a>
-              <a href="${asset(assets.linuxX64)}">Linux x64 <em>.zip</em></a>
-              <a href="${asset(assets.linuxArm64)}">Linux ARM64 <em>.zip</em></a>
-              <a href="${asset(assets.linuxArm)}">Linux ARM 32-bit <em>.zip</em></a>
-              <a href="${asset(assets.linuxMusl)}">Linux musl x64 <em>.zip</em></a>
-              <a href="${asset(assets.noRuntime)}">No-runtime build <em>.zip</em></a>
-              <a href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">GitHub Releases <em>↗</em></a>
-              <a href="https://www.nuget.org/packages/Rnwood.Smtp4dev" target="_blank" rel="noopener noreferrer">NuGet package <em>↗</em></a>
-              <a href="https://hub.docker.com/r/rnwood/smtp4dev" target="_blank" rel="noopener noreferrer">Docker Hub image <em>↗</em></a>
-              <a href="${GITHUB_URL}" target="_blank" rel="noopener noreferrer">Source on GitHub <em>↗</em></a>
+              <a href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">GitHub Releases <em>&#8599;</em></a>
+              ${isRustRelease ? `<a href="${asset(assets.checksums)}">SHA256SUMS.txt <em>.txt</em></a>` : ''}
+              <a href="https://www.nuget.org/packages/Rnwood.Smtp4dev" target="_blank" rel="noopener noreferrer">NuGet package <em>&#8599;</em></a>
+              <a href="https://hub.docker.com/r/rnwood/smtp4dev" target="_blank" rel="noopener noreferrer">Docker Hub image <em>&#8599;</em></a>
+              <a href="${GITHUB_URL}" target="_blank" rel="noopener noreferrer">Source on GitHub <em>&#8599;</em></a>
               <a href="${versionedDocsUrl(tag, 'installation')}">All installation methods</a>
             </div>
           </article>

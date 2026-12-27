@@ -169,6 +169,11 @@ function main() {
     if ($('.feature').length !== 6) fail(`Home: expected 6 feature cards, got ${$('.feature').length}`);
     if ($('.platform-card').length !== 6) fail(`Home: expected 6 install platform cards, got ${$('.platform-card').length}`);
     if ($('.platform-card a[href*="/releases/download/"]').length < 8) fail('Home: install platform cards are missing direct release download links');
+    for (const id of ['install-desktop', 'install-server', 'install-compatibility', 'install-prerequisites', 'install-docker', 'install-downloads']) {
+      if (!$(`#${id}`).length) fail(`Home: missing install section #${id}`);
+    }
+    if ($('#install-prerequisites .pc-list li').length < 4) fail('Home: prerequisites card is missing requirements');
+    if (!$('#install-compatibility a[href*="noruntime"]').length) fail('Home: compatibility card is missing the no-runtime link');
     if ($('.install-head').length !== 1) fail('Home: missing install section heading');
     if ($('.mini-guide').length !== 6) fail(`Home: expected 6 featured guides, got ${$('.mini-guide').length}`);
     if ($('.shot-card img').length < 3) fail('Home: screenshot gallery is empty');
