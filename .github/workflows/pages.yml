@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: smtp4dev/smtp4dev
-          ref: master
+          ref: V3
           path: smtp4dev-main
           fetch-depth: 0
 
